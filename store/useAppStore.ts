@@ -1,27 +1,45 @@
 import { create } from 'zustand';
-import { Route, TestCentre, UserProgress } from '../types';
+import { Route, TestCentre, UserProgress, Skill, Video, UserFlag, ShowMeTellMe } from '../types';
 
 interface AppState {
   testCentres: TestCentre[];
   routes: Route[];
+  skills: Skill[];
+  videos: Video[];
+  showMeTellMe: ShowMeTellMe[];
   userProgress: UserProgress[];
+  userFlags: UserFlag[];
   isLoading: boolean;
   
   setTestCentres: (centres: TestCentre[]) => void;
   setRoutes: (routes: Route[]) => void;
+  setSkills: (skills: Skill[]) => void;
+  setVideos: (videos: Video[]) => void;
+  setShowMeTellMe: (questions: ShowMeTellMe[]) => void;
   setLoading: (isLoading: boolean) => void;
   updateUserProgress: (progress: UserProgress) => void;
+  setUserFlags: (flags: UserFlag[]) => void;
+  addOrUpdateUserFlag: (flag: UserFlag) => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
   testCentres: [],
   routes: [],
+  skills: [],
+  videos: [],
+  showMeTellMe: [],
   userProgress: [],
+  userFlags: [],
   isLoading: false,
 
   setTestCentres: (testCentres) => set({ testCentres }),
   setRoutes: (routes) => set({ routes }),
+  setSkills: (skills) => set({ skills }),
+  setVideos: (videos) => set({ videos }),
+  setShowMeTellMe: (showMeTellMe) => set({ showMeTellMe }),
   setLoading: (isLoading) => set({ isLoading }),
+  setUserFlags: (userFlags) => set({ userFlags }),
+  
   updateUserProgress: (progress) => set((state) => {
     const exists = state.userProgress.find(p => p.route_id === progress.route_id);
     if (exists) {
@@ -30,5 +48,15 @@ export const useAppStore = create<AppState>((set) => ({
       };
     }
     return { userProgress: [...state.userProgress, progress] };
+  }),
+
+  addOrUpdateUserFlag: (flag) => set((state) => {
+    const exists = state.userFlags.find(f => f.id === flag.id);
+    if (exists) {
+      return {
+        userFlags: state.userFlags.map(f => f.id === flag.id ? flag : f)
+      };
+    }
+    return { userFlags: [...state.userFlags, flag] };
   }),
 }));
