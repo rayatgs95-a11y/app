@@ -80,6 +80,7 @@ function RootLayoutNav() {
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="route-walkthrough/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="video/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="flag-spot" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="paywall" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />

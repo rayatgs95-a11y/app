@@ -1,131 +1,236 @@
 import React from 'react';
-import { StyleSheet, ScrollView } from 'react-native';
+import { StyleSheet, ScrollView, TouchableOpacity, FlatList } from 'react-native';
 import { View, Text } from '@/components/Themed';
 import { useAppStore } from '@/store/useAppStore';
+import { useRouter } from 'expo-router';
+import Colors from '@/constants/Colors';
+import { useColorScheme } from '@/components/useColorScheme';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function RevisionScreen() {
-  const { userFlags, userProgress } = useAppStore();
+  const { userFlags, userProgress, videos } = useAppStore();
+  const router = useRouter();
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme ?? 'light'];
+
+  const stats = [
+    { label: 'Routes Done', value: userProgress.filter(p => p.status === 'completed').length },
+    { label: 'Videos Watched', value: 6 }, // Mocked for now
+    { label: 'Active Flags', value: userFlags.length },
+  ];
+
+  const activeFlags = userFlags.slice(0, 3); // Just show top 3
 
   return (
-    <ScrollView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Revision Hub</Text>
-      </View>
-      
+    <ScrollView style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#000' : '#F5F5F7' }]}>
       <View style={styles.statsRow}>
-        <View style={styles.statCard}>
-          <Text style={styles.statValue}>{userProgress.filter(p => p.status === 'completed').length}</Text>
-          <Text style={styles.statLabel}>Routes Done</Text>
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statValue}>{userFlags.length}</Text>
-          <Text style={styles.statLabel}>Active Flags</Text>
-        </View>
+        {stats.map((stat, index) => (
+          <View key={index} style={[styles.statCard, { backgroundColor: colors.tint + '10' }]}>
+            <Text style={[styles.statValue, { color: colors.tint }]}>{stat.value}</Text>
+            <Text style={[styles.statLabel, { color: colors.tabIconDefault }]}>{stat.label}</Text>
+          </View>
+        ))}
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Recent Flags</Text>
-        {userFlags.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>No flagged spots yet. Explore routes to start flagging tricky areas!</Text>
-          </View>
-        ) : (
-          userFlags.map(flag => (
-            <View key={flag.id} style={styles.flagCard}>
-              <Text style={styles.flagType}>{flag.flag_type.replace('_', ' ')}</Text>
-              <Text style={styles.flagNote}>{flag.note}</Text>
-              <Text style={styles.flagDate}>{new Date(flag.created_at).toLocaleDateString()}</Text>
-            </View>
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Active Flagged Spots</Text>
+          <TouchableOpacity onPress={() => {}}>
+            <Text style={{ color: colors.tint }}>View All</Text>
+          </TouchableOpacity>
+        </View>
+
+        {activeFlags.length > 0 ? (
+          activeFlags.map((flag) => (
+            <TouchableOpacity key={flag.id} style={[styles.flagCard, { backgroundColor: colors.background }]}>
+              <View style={[styles.statusIndicator, { backgroundColor: Colors.warning }]} />
+              <View style={styles.flagInfo}>
+                <View style={styles.flagHeader}>
+                  <Text style={styles.flagTitle}>{flag.flag_type.replace('_', ' ').toUpperCase()}</Text>
+                  <Text style={styles.flagDate}>2 days ago</Text>
+                </View>
+                <Text style={styles.flagLocation} numberOfLines={1}>
+                  📍 {flag.note || 'No notes added'}
+                </Text>
+                <View style={styles.flagActions}>
+                  <TouchableOpacity style={styles.actionButton}>
+                    <Text style={[styles.actionText, { color: colors.tint }]}>Resolve</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.actionButton}>
+                    <Ionicons name="play-circle" size={16} color={colors.tint} />
+                    <Text style={[styles.actionText, { color: colors.tint, marginLeft: 4 }]}>Watch Video</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </TouchableOpacity>
           ))
+        ) : (
+          <View style={[styles.emptyCard, { backgroundColor: colors.background }]}>
+            <Ionicons name="document-text-outline" size={48} color={colors.tabIconDefault} />
+            <Text style={[styles.emptyText, { color: colors.tabIconDefault }]}>No flagged spots yet</Text>
+          </View>
         )}
       </View>
+
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Recent Activity</Text>
+        <View style={[styles.activityList, { backgroundColor: colors.background }]}>
+          <ActivityItem icon="play" text="Parallel Parking video watched" date="Today" color={colors.tint} />
+          <ActivityItem icon="flag" text="Flagged Station Road" date="2 days ago" color={Colors.warning} />
+          <ActivityItem icon="checkmark-circle" text="Completed Morden Route 1" date="4 days ago" color={Colors.success} />
+        </View>
+      </View>
+
+      <TouchableOpacity style={[styles.ctaButton, { backgroundColor: colors.tint }]}>
+        <Text style={styles.ctaText}>Start Practice Session →</Text>
+      </TouchableOpacity>
     </ScrollView>
+  );
+}
+
+function ActivityItem({ icon, text, date, color }: { icon: string, text: string, date: string, color: string }) {
+  return (
+    <View style={styles.activityItem}>
+      <Ionicons name={icon as any} size={16} color={color} />
+      <Text style={styles.activityText}>{text}</Text>
+      <Text style={styles.activityDate}>{date}</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
-  },
-  header: {
-    padding: 24,
-    backgroundColor: '#1A3A5C',
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#fff',
   },
   statsRow: {
     flexDirection: 'row',
-    padding: 16,
     justifyContent: 'space-between',
+    padding: 16,
+    marginTop: 8,
   },
   statCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 20,
-    width: '48%',
+    flex: 1,
+    height: 72,
+    borderRadius: 10,
+    justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
+    marginHorizontal: 4,
   },
   statValue: {
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: 'bold',
-    color: '#1A3A5C',
   },
   statLabel: {
-    fontSize: 12,
-    color: '#666',
+    fontSize: 10,
     marginTop: 4,
+    textAlign: 'center',
   },
   section: {
     padding: 16,
   },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+    backgroundColor: 'transparent',
+  },
   sectionTitle: {
     fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 16,
-    color: '#333',
-  },
-  emptyState: {
-    padding: 40,
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 12,
-  },
-  emptyText: {
-    textAlign: 'center',
-    color: '#888',
-    lineHeight: 20,
+    fontWeight: '600',
   },
   flagCard: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderRadius: 12,
+    height: 90,
+    borderRadius: 10,
     marginBottom: 12,
-    borderLeftWidth: 4,
-    borderLeftColor: '#FFC107',
+    flexDirection: 'row',
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
   },
-  flagType: {
+  statusIndicator: {
+    width: 4,
+    height: '100%',
+  },
+  flagInfo: {
+    flex: 1,
+    padding: 12,
+    backgroundColor: 'transparent',
+  },
+  flagHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+    backgroundColor: 'transparent',
+  },
+  flagTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    textTransform: 'uppercase',
-    color: '#1A3A5C',
-    marginBottom: 4,
-  },
-  flagNote: {
-    fontSize: 16,
-    color: '#444',
-    marginBottom: 8,
   },
   flagDate: {
     fontSize: 12,
     color: '#999',
+  },
+  flagLocation: {
+    fontSize: 12,
+    color: '#666',
+    marginBottom: 8,
+  },
+  flagActions: {
+    flexDirection: 'row',
+    backgroundColor: 'transparent',
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 16,
+  },
+  actionText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  emptyCard: {
+    padding: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  emptyText: {
+    marginTop: 12,
+    fontSize: 16,
+  },
+  activityList: {
+    borderRadius: 12,
+    padding: 16,
+  },
+  activityItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 40,
+    backgroundColor: 'transparent',
+  },
+  activityText: {
+    flex: 1,
+    marginLeft: 12,
+    fontSize: 14,
+  },
+  activityDate: {
+    fontSize: 12,
+    color: '#999',
+  },
+  ctaButton: {
+    margin: 16,
+    height: 50,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 40,
+  },
+  ctaText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });
