@@ -1,11 +1,12 @@
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useSegments, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import { initDb } from '../services/db';
+import { useAppStore } from './store/useAppStore';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -24,6 +25,10 @@ export default function RootLayout() {
   const [loaded, error] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
+
+  const { isAuthenticated, hasSeenOnboarding } = useAppStore();
+  const segments = useSegments();
+  const router = useRouter();
 
   // Expo Router uses Error Boundaries to catch errors in the navigation tree.
   useEffect(() => {
@@ -45,6 +50,20 @@ export default function RootLayout() {
     prepare();
   }, [loaded]);
 
+  useEffect(() => {
+    if (!loaded) return;
+
+    const inAuthGroup = segments[0] === '(auth)';
+
+    if (!hasSeenOnboarding && segments[0] !== '(auth)' && segments[1] !== 'onboarding') {
+      router.replace('/(auth)/onboarding');
+    } else if (hasSeenOnboarding && !isAuthenticated && !inAuthGroup) {
+      router.replace('/(auth)/login');
+    } else if (isAuthenticated && inAuthGroup) {
+      router.replace('/(tabs)');
+    }
+  }, [loaded, isAuthenticated, hasSeenOnboarding, segments]);
+
   if (!loaded) {
     return null;
   }
@@ -58,7 +77,9 @@ function RootLayoutNav() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <Stack>
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="paywall" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
       </Stack>
     </ThemeProvider>

@@ -1,7 +1,18 @@
 import { create } from 'zustand';
 import { Route, TestCentre, UserProgress, Skill, Video, UserFlag, ShowMeTellMe } from '../types';
 
+interface User {
+  id: string;
+  email: string;
+  name: string;
+  isSubscribed: boolean;
+  subscriptionType?: 'monthly' | 'annual' | 'one-off';
+}
+
 interface AppState {
+  user: User | null;
+  isAuthenticated: boolean;
+  hasSeenOnboarding: boolean;
   testCentres: TestCentre[];
   routes: Route[];
   skills: Skill[];
@@ -11,6 +22,9 @@ interface AppState {
   userFlags: UserFlag[];
   isLoading: boolean;
   
+  setUser: (user: User | null) => void;
+  setAuthenticated: (isAuthenticated: boolean) => void;
+  setHasSeenOnboarding: (hasSeen: boolean) => void;
   setTestCentres: (centres: TestCentre[]) => void;
   setRoutes: (routes: Route[]) => void;
   setSkills: (skills: Skill[]) => void;
@@ -23,6 +37,9 @@ interface AppState {
 }
 
 export const useAppStore = create<AppState>((set) => ({
+  user: null,
+  isAuthenticated: false,
+  hasSeenOnboarding: false,
   testCentres: [],
   routes: [],
   skills: [],
@@ -32,6 +49,9 @@ export const useAppStore = create<AppState>((set) => ({
   userFlags: [],
   isLoading: false,
 
+  setUser: (user) => set({ user, isAuthenticated: !!user }),
+  setAuthenticated: (isAuthenticated) => set({ isAuthenticated }),
+  setHasSeenOnboarding: (hasSeenOnboarding) => set({ hasSeenOnboarding }),
   setTestCentres: (testCentres) => set({ testCentres }),
   setRoutes: (routes) => set({ routes }),
   setSkills: (skills) => set({ skills }),
